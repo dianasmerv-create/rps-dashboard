@@ -182,4 +182,551 @@
             margin-bottom: 30px;
         }
         
-        .chart-container
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .chart-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .modal-body {
+            color: #666;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .modal-body p {
+            margin-bottom: 12px;
+        }
+        
+        .modal-body strong {
+            color: #333;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .export-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        
+        .export-btn:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>RPS Insurance Loss Run KPI Dashboard</h1>
+            <p>Real-time Performance Metrics & Analytics</p>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Date Range</label>
+                <input type="date" id="dateFrom">
+            </div>
+            <div class="filter-group">
+                <label>To Date</label>
+                <input type="date" id="dateTo">
+            </div>
+            <div class="filter-group">
+                <label>Product Line</label>
+                <select id="productLine">
+                    <option>All Products</option>
+                    <option>Personal Lines</option>
+                    <option>Commercial Lines</option>
+                    <option>Property Insurance</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Region</label>
+                <select id="region">
+                    <option>All Regions</option>
+                    <option>Northeast</option>
+                    <option>Southeast</option>
+                    <option>Midwest</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Underwriter</label>
+                <select id="underwriter">
+                    <option>All Underwriters</option>
+                    <option>Team A</option>
+                    <option>Team B</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Claim Status</label>
+                <select id="claimStatus">
+                    <option>All Status</option>
+                    <option>Open</option>
+                    <option>Closed</option>
+                    <option>Pending</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="kpi-section">
+            <h2>Core Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Total Incurred Losses</span>
+                        <div class="info-icon" onclick="showModal('kpi1')">i</div>
+                    </div>
+                    <div class="kpi-value">$2.85M</div>
+                    <div class="kpi-unit">vs $2.92M last period</div>
+                </div>
+                
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Pure Loss Ratio</span>
+                        <div class="info-icon" onclick="showModal('kpi2')">i</div>
+                    </div>
+                    <div class="kpi-value">76.5%</div>
+                    <div class="kpi-unit">Target: 70%</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Average Claim Cost</span>
+                        <div class="info-icon" onclick="showModal('kpi3')">i</div>
+                    </div>
+                    <div class="kpi-value">$15,200</div>
+                    <div class="kpi-unit">vs $14,800 avg</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Policy Loss Frequency</span>
+                        <div class="info-icon" onclick="showModal('kpi4')">i</div>
+                    </div>
+                    <div class="kpi-value">0.28%</div>
+                    <div class="kpi-unit">Industry avg: 0.35%</div>
+                </div>
+                
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Large Loss Events</span>
+                        <div class="info-icon" onclick="showModal('kpi5')">i</div>
+                    </div>
+                    <div class="kpi-value">5</div>
+                    <div class="kpi-unit">>$500K claims</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Reserve Adequacy</span>
+                        <div class="info-icon" onclick="showModal('kpi6')">i</div>
+                    </div>
+                    <div class="kpi-value">1.15</div>
+                    <div class="kpi-unit">Adequate reserves</div>
+                </div>
+                
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Policy Limit Util.</span>
+                        <div class="info-icon" onclick="showModal('kpi7')">i</div>
+                    </div>
+                    <div class="kpi-value">61.5%</div>
+                    <div class="kpi-unit">vs 65% last month</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Product Profitability</span>
+                        <div class="info-icon" onclick="showModal('kpi8')">i</div>
+                    </div>
+                    <div class="kpi-value">12.1%</div>
+                    <div class="kpi-unit">vs 11.8% prev</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Claims Linkage</span>
+                        <div class="info-icon" onclick="showModal('kpi9')">i</div>
+                    </div>
+                    <div class="kpi-value">99.8%</div>
+                    <div class="kpi-unit">Policy-Claim match</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Loss Development</span>
+                        <div class="info-icon" onclick="showModal('kpi10')">i</div>
+                    </div>
+                    <div class="kpi-value">1.19</div>
+                    <div class="kpi-unit">Stable trend</div>
+                </div>
+                
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Claims Closure Rate</span>
+                        <div class="info-icon" onclick="showModal('kpi11')">i</div>
+                    </div>
+                    <div class="kpi-value">79.2%</div>
+                    <div class="kpi-unit">vs 76% industry</div>
+                </div>
+                
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-name">Subrogation Recovery</span>
+                        <div class="info-icon" onclick="showModal('kpi12')">i</div>
+                    </div>
+                    <div class="kpi-value">25.3%</div>
+                    <div class="kpi-unit">vs 22% target</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chart-section">
+            <h2>Performance Charts</h2>
+            <div class="chart-container">
+                <div class="chart-box">
+                    <div class="chart-title">Monthly Loss Trends</div>
+                    <canvas id="trendChart"></canvas>
+                </div>
+                
+                <div class="chart-box">
+                    <div class="chart-title">Profit Breakdown</div>
+                    <canvas id="profitChart"></canvas>
+                </div>
+                
+                <div class="chart-box">
+                    <div class="chart-title">Claims by Product Line</div>
+                    <canvas id="claimsChart"></canvas>
+                </div>
+                
+                <div class="chart-box">
+                    <div class="chart-title">Product Line Profitability</div>
+                    <canvas id="productProfitChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- KPI Info Modals -->
+    <div id="kpi1Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi1')">&times;</span>
+            <div class="modal-header">Total Incurred Losses</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> The total amount of all claims paid and reserved for across all active policies during the reporting period.</p>
+                <p><strong>Formula:</strong> Sum of (Paid Claims + Loss Reserves)</p>
+                <p><strong>Interpretation:</strong> Lower values indicate better underwriting performance and loss control.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi2Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi2')">&times;</span>
+            <div class="modal-header">Pure Loss Ratio</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> The percentage of premium dollars spent on claims, excluding expenses.</p>
+                <p><strong>Formula:</strong> (Total Incurred Losses / Earned Premium) × 100</p>
+                <p><strong>Interpretation:</strong> Below 70% indicates profitable underwriting; above 80% signals underwriting losses.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi3Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi3')">&times;</span>
+            <div class="modal-header">Average Claim Cost</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> The mean dollar amount paid per claim, including both closed and open claims.</p>
+                <p><strong>Formula:</strong> Total Incurred Losses / Total Number of Claims</p>
+                <p><strong>Interpretation:</strong> Rising averages may indicate severity inflation or claim inflation trends.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi4Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi4')">&times;</span>
+            <div class="modal-header">Policy Loss Frequency</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> The percentage of policies that generated at least one claim during the period.</p>
+                <p><strong>Formula:</strong> (Policies with Claims / Total Policies in Force) × 100</p>
+                <p><strong>Interpretation:</strong> Lower frequency indicates better risk selection and loss prevention effectiveness.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi5Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi5')">&times;</span>
+            <div class="modal-header">Large Loss Events</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Count of individual claims exceeding the $500K threshold during the reporting period.</p>
+                <p><strong>Formula:</strong> COUNT(Claims where Incurred Loss > $500,000)</p>
+                <p><strong>Interpretation:</strong> Tracking large losses helps identify catastrophic risk exposure and concentration.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi6Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi6')">&times;</span>
+            <div class="modal-header">Reserve Adequacy Index</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Ratio of total loss reserves to ultimate loss projection, measuring reserving accuracy.</p>
+                <p><strong>Formula:</strong> Loss Reserves / Projected Ultimate Losses</p>
+                <p><strong>Interpretation:</strong> 1.0+ indicates adequate reserves; below 1.0 signals reserve deficiency risk.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi7Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi7')">&times;</span>
+            <div class="modal-header">Policy Limit Utilization</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Percentage of policy limits consumed by claims, indicating exposure concentration.</p>
+                <p><strong>Formula:</strong> (Total Incurred Losses / Total Policy Limits) × 100</p>
+                <p><strong>Interpretation:</strong> Higher utilization suggests tighter limit-to-loss ratios and increased tail risk.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi8Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi8')">&times;</span>
+            <div class="modal-header">Product Line Profitability</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Operating profit margin as a percentage of premium for all product lines combined.</p>
+                <p><strong>Formula:</strong> (Net Income / Total Earned Premium) × 100</p>
+                <p><strong>Interpretation:</strong> Positive margins indicate overall portfolio profitability; negative margins signal underwriting losses.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi9Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi9')">&times;</span>
+            <div class="modal-header">Policy-Claim Linkage Accuracy</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Percentage of claims successfully linked to their originating policies in the database.</p>
+                <p><strong>Formula:</strong> (Claims with Valid Policy Link / Total Claims) × 100</p>
+                <p><strong>Interpretation:</strong> 99%+ indicates excellent data quality and reporting accuracy.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi10Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi10')">&times;</span>
+            <div class="modal-header">Loss Development Factor</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Ratio of ultimate incurred loss to reported loss at a specific point in development.</p>
+                <p><strong>Formula:</strong> Ultimate Loss / Loss Reported at Evaluation Date</p>
+                <p><strong>Interpretation:</strong> Above 1.0 indicates reserves will develop; below 1.0 indicates over-reserving.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi11Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi11')">&times;</span>
+            <div class="modal-header">Claims Closure Rate</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Percentage of claims finalized (paid, denied, or withdrawn) versus total claims managed.</p>
+                <p><strong>Formula:</strong> (Closed Claims / Total Claims) × 100</p>
+                <p><strong>Interpretation:</strong> Higher rates indicate efficient claims processing; low rates suggest operational backlog.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="kpi12Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('kpi12')">&times;</span>
+            <div class="modal-header">Subrogation Recovery Rate</div>
+            <div class="modal-body">
+                <p><strong>Definition:</strong> Percentage of incurred losses recovered through subrogation and recovery activities.</p>
+                <p><strong>Formula:</strong> (Subrogation Recoveries / Total Incurred Losses) × 100</p>
+                <p><strong>Interpretation:</strong> Higher rates enhance profitability; benchmarking indicates performance vs. industry.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showModal(kpiId) {
+            document.getElementById(kpiId + 'Modal').style.display = 'block';
+        }
+        
+        function closeModal(kpiId) {
+            document.getElementById(kpiId + 'Modal').style.display = 'none';
+        }
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // Charts
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['January', 'February', 'March', 'April', 'May', 'June'],
+                datasets: [{
+                    label: 'Monthly Losses',
+                    data: [420, 480, 390, 510, 450, 520],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        
+        const profitCtx = document.getElementById('profitChart').getContext('2d');
+        new Chart(profitCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Premiums', 'Claims', 'Expenses', 'Profit'],
+                datasets: [{
+                    data: [4.25, -2.85, -0.95, 0.45],
+                    backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#667eea'],
+                    borderColor: 'white',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+        
+        const claimsCtx = document.getElementById('claimsChart').getContext('2d');
+        new Chart(claimsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Personal', 'Commercial', 'Property', 'Casualty', 'Marine', 'Workers Comp', 'E&O', 'Small Biz'],
+                datasets: [{
+                    label: 'Claims Count',
+                    data: [240, 180, 150, 200, 85, 120, 95, 70],
+                    backgroundColor: '#667eea',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        
+        const productCtx = document.getElementById('productProfitChart').getContext('2d');
+        new Chart(productCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Personal', 'Commercial', 'Property', 'Casualty', 'Marine', 'Workers Comp', 'E&O', 'Small Biz'],
+                datasets: [{
+                    label: 'Profitability %',
+                    data: [14.2, 11.5, 13.8, 10.2, 16.5, 9.8, 12.3, 15.1],
+                    backgroundColor: ['#28a745', '#ffc107', '#28a745', '#dc3545', '#28a745', '#dc3545', '#28a745', '#28a745'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+</body>
+</html>
